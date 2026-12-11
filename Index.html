@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Schnitzeljagd Telefon</title>
+<meta name="claude:search" content="Kleine Wähl-App für eine Kinder-Schnitzeljagd. Die Kinder tippen die Lösungsnummer auf einer Telefontastatur ein und drücken Anrufen. Bei der richtigen Nummer startet ein echter Anruf. Bunt, groß und einfach, wie ein Handy-Wahlfeld.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7e6;--card:#ffffff;--text:#2b2b2b;--key:#ffe3a3;--key-t:#2b2b2b;--accent:#22a559;--bad:#d93b3b;--shadow:rgba(0,0,0,.15);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a14;--card:#2a261d;--text:#f5efe0;--key:#4a3f22;--key-t:#f5efe0;--shadow:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#1d1a14;--card:#2a261d;--text:#f5efe0;--key:#4a3f22;--key-t:#f5efe0;--shadow:rgba(0,0,0,.5)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:16px}
+.app{width:100%;max-width:380px;background:var(--card);border-radius:28px;padding:20px;box-shadow:0 8px 24px var(--shadow);align-self:flex-start}
+h1{font-size:1.4rem;text-align:center;margin:0 0 4px}
+p.sub{text-align:center;margin:0 0 16px;opacity:.8;font-size:.95rem}
+#display{min-height:64px;font-size:2rem;letter-spacing:2px;text-align:center;border-bottom:3px solid var(--key);padding:12px 0;margin-bottom:12px;word-break:break-all}
+#msg{min-height:28px;text-align:center;font-weight:700;margin-bottom:8px}
+#msg.bad{color:var(--bad)}#msg.good{color:var(--accent)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+button{font:inherit;border:0;border-radius:18px;background:var(--key);color:var(--key-t);font-size:1.7rem;font-weight:700;padding:16px 0;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.95)}
+#call{grid-column:span 2;background:var(--accent);color:#fff;font-size:1.3rem}
+#del{font-size:1.4rem}
+#go{display:none;text-align:center;text-decoration:none;background:var(--accent);color:#fff;font-size:1.5rem;font-weight:700;padding:18px 0;border-radius:18px;margin-bottom:12px}
+.shake{animation:s .4s}
+@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <h1>📞 Geheimnummer</h1>
+  <p class="sub">Tippe die Lösungsnummer ein und ruf an!</p>
+  <div id="display" aria-live="polite"></div>
+  <div id="msg"></div>
+  <a id="go" href="tel:+4917680366556" target="_blank" rel="noopener">📞 Jetzt anrufen!</a>
+  <div class="pad" id="pad"></div>
+</div>
+<script>
+// Richtige Lösungsnummer (nur Ziffern) und die Nummer, die wirklich angerufen wird
+var SOLUTION = "01601273800";
+var REAL_CALL = "+4917680366556";
+
+var num = "";
+var display = document.getElementById("display");
+var msg = document.getElementById("msg");
+var pad = document.getElementById("pad");
+
+function render(){ display.textContent = num || "…"; }
+function say(t, cls){ msg.textContent = t; msg.className = cls || ""; }
+
+function hideGo(){ document.getElementById("go").style.display = "none"; }
+function add(d){ if(num.length < 15){ num += d; say(""); hideGo(); render(); } }
+function del(){ num = num.slice(0,-1); say(""); hideGo(); render(); }
+
+function call(){
+  if(num === SOLUTION){
+    say("Richtig! 🎉 Tippe auf den grünen Knopf!", "good");
+    document.getElementById("go").style.display = "block";
+    try { window.location.href = "tel:" + REAL_CALL; } catch(e) {}
+  } else {
+    say("Diese Nummer kennt niemand. Versuch es nochmal!", "bad");
+    var a = document.getElementById("app");
+    a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake");
+  }
+}
+
+["1","2","3","4","5","6","7","8","9","*","0","#"].forEach(function(k){
+  var b = document.createElement("button");
+  b.textContent = k;
+  b.onclick = function(){ add(k); };
+  pad.appendChild(b);
+});
+var c = document.createElement("button");
+c.id = "call"; c.textContent = "Anrufen"; c.onclick = call;
+var d = document.createElement("button");
+d.id = "del"; d.textContent = "⌫"; d.onclick = del;
+pad.appendChild(c); pad.appendChild(d);
+render();
+</script>
+</body>
+</html>
